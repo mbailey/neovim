@@ -29,6 +29,37 @@ return {
   -- Enable the LSP via lspconfig's servers table.
   {
     "neovim/nvim-lspconfig",
+    -- init runs early and does NOT override LazyVim's lspconfig `config`.
+    -- Register markdown-oxide's daily-note commands when it attaches.
+    -- Daily notes are configured in ~/.slipbox/.moxide.toml
+    -- (daily_notes_folder = "daily-notes", dailynote = "%Y-%m-%d").
+    init = function()
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("markdown_oxide_daily", { clear = true }),
+        callback = function(ev)
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          if not client or client.name ~= "markdown_oxide" then
+            return
+          end
+          -- :Daily <natural language|relative> — e.g. :Daily today,
+          -- :Daily next monday, :Daily +7, :Daily two days ago, :Daily prev.
+          vim.api.nvim_create_user_command("Daily", function(args)
+            vim.lsp.buf.execute_command({ command = "jump", arguments = { args.args } })
+          end, { desc = "Open daily note (markdown-oxide)", nargs = "*" })
+
+          -- Convenience wrappers.
+          vim.api.nvim_create_user_command("Today", function()
+            vim.lsp.buf.execute_command({ command = "jump", arguments = { "today" } })
+          end, { desc = "Open today's daily note" })
+          vim.api.nvim_create_user_command("Tomorrow", function()
+            vim.lsp.buf.execute_command({ command = "jump", arguments = { "tomorrow" } })
+          end, { desc = "Open tomorrow's daily note" })
+          vim.api.nvim_create_user_command("Yesterday", function()
+            vim.lsp.buf.execute_command({ command = "jump", arguments = { "yesterday" } })
+          end, { desc = "Open yesterday's daily note" })
+        end,
+      })
+    end,
     opts = {
       servers = {
         markdown_oxide = {
