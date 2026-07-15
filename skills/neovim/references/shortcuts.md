@@ -87,4 +87,27 @@ The [leader](leader.md) key is a special prefix for custom keyboard shortcuts th
 | Shortcut       | Description                              |
 | -------------- | ---------------------------------------- |
 | `gf`           | Follow markdown link                     |
+| `gx`           | Open link/path under cursor with OS default app (URLs → browser, PDFs/files → Preview etc.) |
 | `<leader>me`   | Extract selection to new file with link |
+
+## Open with the OS default app (macOS `open`)
+
+Open files with the system default application (PDF → Preview, image →
+Preview, etc.) without dropping to a terminal.
+
+| Where | Shortcut | Description |
+| ----- | -------- | ----------- |
+| File explorer (neo-tree) | `O` (shift-o) | Open the node under the cursor with `open`. Lowercase `o` still opens in Neovim. |
+| Any document | `gx` | Put the cursor on a link or path (e.g. a markdown PDF link) and press `gx`. URLs open in the browser; local files open with their default app. |
+
+Notes:
+
+- In a text buffer there is no generic "file under cursor" — `gx` only acts
+  when the text under the cursor **is** a link or path (like the PDF links in a
+  README). It resolves relative paths and decodes `%20`, so
+  `./docs/Bailey%20Inv.pdf` opens correctly.
+- Config lives in the user's dotfiles: the neo-tree `O` mapping is a
+  `system_open` command in `lua/plugins/neo-tree.lua`; the `gx` behaviour is a
+  buffer-local override in `lua/config/keymaps.lua` (falls back to native `gx`
+  when no local file is resolved). Both shell out to `open` via
+  `vim.fn.jobstart({ "open", path }, { detach = true })`.
